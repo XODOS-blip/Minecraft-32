@@ -102,9 +102,8 @@ jobs:
           [resource]
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          # El keystore de depuración se entrega al exportador mediante
+          # GODOT_ANDROID_KEYSTORE_DEBUG_* en el paso de exportación.
           EOF
           echo "JAVA_HOME=$JAVA_HOME"
           echo "ANDROID_HOME=$ANDROID_HOME"
@@ -120,11 +119,37 @@ jobs:
           godot --headless --editor --path . --quit --verbose 2>&1 | tee build-godot-import.log
 
       - name: Exportar APK ARM64 (registro detallado)
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           set -euxo pipefail
-          mkdir -p build
+          mkdir -p build .android
+          # Copiar el keystore a una ruta del workspace conocida por Godot.
+          cp "$HOME/.android/debug.keystore" "$GITHUB_WORKSPACE/.android/debug.keystore"
+          test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          echo "Java: $JAVA_HOME"
+          echo "Android SDK: $ANDROID_HOME"
+          echo "Debug keystore: $GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
           godot --headless --verbose --path . --export-debug "Android" build/Proyecto-Nexus-debug.apk 2>&1 | tee build/export.log
           test -s build/Proyecto-Nexus-debug.apk
+
+      - name: Guardar registros de diagnóstico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Proyecto-Nexus-diagnostico
+          path: |
+            build/export.log
+            build-godot-import.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4

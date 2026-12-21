@@ -54,3 +54,8 @@ El workflow está en `.github/workflows/android.yml`. Usa `android-actions/setup
 - `scripts/nexus_core.gd`: bus de eventos, memoria, facciones, base, eventos y Vacío.
 - `assets/`: texturas y shaders.
 - `.github/workflows/android.yml`: compilación Android.
+
+
+### Actualización del workflow Android
+
+Esta versión configura explícitamente `ANDROID_HOME`/`ANDROID_SDK_ROOT`, instala los componentes Android con `sdkmanager --sdk_root`, comprueba Java, ADB, las plantillas de exportación y el keystore, y guarda registros detallados de importación y exportación de Godot para identificar cualquier error restante.

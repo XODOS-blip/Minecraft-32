@@ -27,12 +27,20 @@ jobs:
           packages: 'platform-tools'
 
       - name: Instalar Android SDK requerido
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager \
+          set -euxo pipefail
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-34" \
             "build-tools;34.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME"
+          java -version
+          adb version
+          adb start-server || true
 
       - name: Descargar Godot 4.3 y plantillas Android
         run: |
@@ -61,7 +69,10 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Configurar Godot para Android
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
+          set -euxo pipefail
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -73,14 +84,24 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+          echo "JAVA_HOME=$JAVA_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -f "$HOME/.android/debug.keystore"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
 
-      - name: Importar y validar proyecto
-        run: godot --headless --editor --path . --quit
-
-      - name: Exportar APK ARM64
+      - name: Importar y validar proyecto (diagnóstico)
         run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit --verbose 2>&1 | tee build-godot-import.log
+
+      - name: Exportar APK ARM64 (registro detallado)
+        run: |
+          set -euxo pipefail
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/Proyecto-Nexus-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/Proyecto-Nexus-debug.apk 2>&1 | tee build/export.log
           test -s build/Proyecto-Nexus-debug.apk
 
       - name: Publicar APK

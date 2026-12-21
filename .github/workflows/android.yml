@@ -31,7 +31,29 @@ jobs:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           set -euxo pipefail
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          # Evita SIGPIPE de `yes` cuando sdkmanager deja de leer al aceptar licencias.
+          sdkmanager --sdk_root="$ANDROID_HOME" --licenses <<'SDK_LICENSES'
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          y
+          SDK_LICENSES
           sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-34" \

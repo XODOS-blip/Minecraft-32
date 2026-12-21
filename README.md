@@ -59,3 +59,8 @@ El workflow está en `.github/workflows/android.yml`. Usa `android-actions/setup
 ### Actualización del workflow Android
 
 Esta versión configura explícitamente `ANDROID_HOME`/`ANDROID_SDK_ROOT`, instala los componentes Android con `sdkmanager --sdk_root`, comprueba Java, ADB, las plantillas de exportación y el keystore, y guarda registros detallados de importación y exportación de Godot para identificar cualquier error restante.
+
+
+### Corrección adicional de licencias Android
+
+Se reemplazó `yes | sdkmanager --licenses` por una entrada de respuestas `y` finita. Así se evita que `yes` termine con `Broken pipe` bajo `pipefail` después de que sdkmanager acepta las licencias.

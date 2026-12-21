@@ -50,7 +50,7 @@ func _run_ai_event() -> void:
         _show("El Nexo estabiliza el mundo después de los eventos.")
         _publish("nexus_cooldown", {})
         return
-    var director := ["Grok", "ChatGPT", "DeepSeek"][ai_turn % 3]
+    var director: String = ["Grok", "ChatGPT", "DeepSeek"][ai_turn % 3]
     ai_turn += 1
     chaos_budget -= 1
     var message := ""

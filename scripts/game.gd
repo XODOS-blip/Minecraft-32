@@ -215,7 +215,7 @@ func _make_world() -> void:
             var wave := sin(float(x) * 0.29) * 1.5 + cos(float(z) * 0.25) * 1.35
             var detail := sin(float(x + z) * 0.51) * 0.55
             var h := clampi(int(round(1.8 + wave + detail)), 0, 5)
-            var beach := h <= 1 and abs(x) > 11
+            var beach: bool = h <= 1 and abs(x) > 11
             for y in range(-4, h):
                 # Huecos deterministas en la roca para formar pequeñas cuevas.
                 var cave := y < -1 and y > -4 and (sin(float(x) * 0.71 + float(z) * 0.43 + float(y) * 1.7) > 0.88)
@@ -241,7 +241,7 @@ func _make_world() -> void:
             if h <= 1 and rng.randf() < 0.12:
                 _add_block(Vector3i(x, h, z), "Water")
 
-func _make_block_material(kind: String) -> StandardMaterial3D:
+func _make_block_material(kind: String) -> Material:
     var path := "res://assets/%s.png" % kind.to_lower()
     var material := StandardMaterial3D.new()
     material.albedo_color = Color.WHITE
@@ -514,7 +514,7 @@ func _input(event: InputEvent) -> void:
             touch_look_active = event.pressed
             last_touch = event.position
     elif event is InputEventScreenDrag and touch_look_active:
-        var delta := event.position - last_touch
+        var delta: Vector2 = event.position - last_touch
         last_touch = event.position
         player.rotate_y(-delta.x * 0.006)
         camera.rotate_x(-delta.y * 0.006)

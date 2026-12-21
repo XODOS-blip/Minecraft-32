@@ -35,7 +35,7 @@ La memoria actual es una lista corta de acciones, no embeddings ni memoria semá
 
 ## Compilación Android
 
-El workflow está en `.github/workflows/android.yml`. Sube el contenido del ZIP a la raíz del repositorio y ejecuta GitHub Actions. La compilación debe considerarse pendiente hasta que el workflow termine correctamente y publique el APK.
+El workflow está en `.github/workflows/android.yml`. Usa `android-actions/setup-android@v4` y evita el paquete obsoleto `tools` que provocaba el fallo del SDK. Sube el contenido del ZIP a la raíz del repositorio y ejecuta GitHub Actions. La compilación debe considerarse pendiente hasta que el workflow termine correctamente y publique el APK.
 
 ## Limitaciones y siguientes fases
 

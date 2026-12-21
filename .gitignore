@@ -1,0 +1,22 @@
+# Godot generated files
+.godot/
+.import/
+.export/
+build/
+
+# Downloaded Godot binaries and export templates
+*.tpz
+godot.zip
+Godot_v*_linux.x86_64
+Godot_v*_linux.x86_64.zip
+Godot_v*_windows*.exe
+Godot_v*_macos*.zip
+
+# Android signing material
+*.keystore
+*.jks
+
+# Temporary / editor files
+*.tmp
+*.log
+.DS_Store

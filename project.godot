@@ -4,6 +4,7 @@ config_version=5
 config/name="Proyecto Nexus - Aetherion"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://icon.png"
 config/description="Proyecto Nexus: mundo voxel vivo con facciones, memoria local y El Vacío Cuántico"
 
 [display]
@@ -15,6 +16,7 @@ window/stretch/mode="canvas_items"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.48, 0.72, 0.94, 1)
 
